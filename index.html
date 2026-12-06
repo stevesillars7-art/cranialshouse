@@ -388,6 +388,7 @@
       <h1 class="station-title">DJC RADIO</h1>
       <div class="dj-subtitle">DJ CRANIAL</div>
       <div class="genre-tags">YOUR SOUNDTRACK • LIVE</div>
+      <p style="color:#d8c8d8;font-size:.72rem;line-height:1.5;margin:-12px 0 18px">Tap play to open the live stream. You may be asked to sign in again.</p>
 
       <div class="eq-bars" id="eqBars">
         <div class="eq-bar"></div>
@@ -477,30 +478,8 @@
     }
 
     function startStream() {
-      clearTimeout(reconnectTimer);
-      isPlaying = true;
-      setUIState("buffering");
-
-      // Check for HTTPS -> HTTP Mixed Content block on mobile browsers
-      if (window.location.protocol === "https:" && STREAM_URL.startsWith("http://")) {
-        helperMsg.innerHTML = "Note: Browser security may block an <b>http://</b> stream inside an <b>https://</b> page. If audio doesn't start, open this page over HTTP or route your stream through an HTTPS proxy.";
-        helperMsg.style.display = "block";
-      }
-
-      // Append timestamp cache-buster so mobile browsers always fetch live edge
-      const separator = STREAM_URL.includes("?") ? "&" : "?";
-      audio.src = `${STREAM_URL}${separator}t=${Date.now()}`;
-      audio.load();
-
-      audio.play()
-        .then(() => {
-          setUIState("live");
-          setupMediaSession();
-        })
-        .catch((err) => {
-          console.error("Playback failed:", err);
-          scheduleReconnect();
-        });
+      // The protected test stream needs its own interactive Cloudflare sign-in.
+      window.location.assign("https://concerned-rhythm-actions-faced.trycloudflare.com/djcranial.mp3");
     }
 
     function stopStream() {
