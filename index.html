@@ -345,6 +345,24 @@
       0% { height: 6px; }
       100% { height: 26px; }
     }
+    /* Skull-themed private radio design */
+    :root { --neon-pink: #f74b88; --neon-cyan: #ac82ff; --neon-yellow: #f4d7a0; --card-bg: rgba(12, 10, 18, .96); }
+    body { background-color:#09070e; background-image: radial-gradient(ellipse at 50% 5%, #392047 0%, transparent 48%), radial-gradient(ellipse at 15% 85%, #30101e 0%, transparent 40%); }
+    .player-wrapper { max-width: 430px; background: linear-gradient(150deg,#9470c8,#2b202e 40%,#b84262); box-shadow:0 20px 80px #000,0 0 55px #b8336b30; }
+    .player-card { padding: 32px 28px; }
+    .drip-bar { height:3px; background:linear-gradient(90deg,transparent,#e781b0,transparent); }
+    .status-pill { font-size:.63rem; color:#e6d5ed; letter-spacing:2px; }
+    .vinyl-container { width:220px; height:220px; margin:0 0 20px; }
+    .vinyl-disc { width:210px; height:210px; animation:none; background:repeating-radial-gradient(#131018 0,#131018 4px,#29202e 5px,#151019 6px); }
+    .vinyl-label { width:128px; height:128px; background:radial-gradient(circle,#543451,#1a1321 70%); border:2px solid #ad8094; box-shadow:0 0 28px #d6438644; }
+    .skull-art { width:92px; height:92px; filter:drop-shadow(0 2px 5px #000); }
+    .station-title { font-family:'Montserrat',sans-serif; font-size:2rem; font-weight:900; letter-spacing:4px; color:#fff; background:none; -webkit-text-fill-color:initial; filter:none; }
+    .dj-subtitle { color:#e09ab5; letter-spacing:4px; font-size:.73rem; margin-top:9px; }
+    .genre-tags { color:#b4a8ba; font-size:.68rem; letter-spacing:2px; margin-top:8px; }
+    .play-btn { background:linear-gradient(135deg,#ed4e83,#a83166); box-shadow:0 0 28px #d83d7955; }
+    .play-btn.playing { background:linear-gradient(135deg,#a984e8,#7544b6); box-shadow:0 0 28px #ad7bea55; }
+    .helper-msg { color:#edafbf; }
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
   </style>
 </head>
 <body>
@@ -362,15 +380,14 @@
         <div class="vinyl-glow" id="vinylGlow"></div>
         <div class="vinyl-disc" id="vinylDisc">
           <div class="vinyl-label">
-            <span>DJC</span>
-            <div class="spindle"></div>
+            <svg class="skull-art" viewBox="0 0 100 100" aria-label="Skull" role="img"><path fill="#eee7df" d="M50 8c-22 0-35 15-35 34 0 13 6 21 15 25v10l8 3v8h24v-8l8-3V67c9-4 15-12 15-25C85 23 72 8 50 8z"/><path fill="#29202d" d="M23 43c1-8 13-13 21-8 4 3 3 13-2 16-8 5-19 0-19-8zm54 0c-1-8-13-13-21-8-4 3-3 13 2 16 8 5 19 0 19-8zM50 50l-7 12h14z"/><path fill="none" stroke="#857681" stroke-width="2" d="M35 72h30M40 72v12m7-12v13m6-13v13m7-13v12"/></svg>
           </div>
         </div>
       </div>
 
       <h1 class="station-title">DJC RADIO</h1>
       <div class="dj-subtitle">DJ CRANIAL</div>
-      <div class="genre-tags">HOUSE • TECHNO • TRANCE</div>
+      <div class="genre-tags">YOUR SOUNDTRACK • LIVE</div>
 
       <div class="eq-bars" id="eqBars">
         <div class="eq-bar"></div>
