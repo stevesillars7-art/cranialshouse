@@ -388,7 +388,7 @@
       <h1 class="station-title" style="font-size:1.45rem;line-height:1.25">THE CRANIAL<br>CONNECTION</h1>
       <div class="dj-subtitle">DJ CRANIAL</div>
       <div class="genre-tags">YOUR SOUNDTRACK • LIVE</div>
-      <p style="color:#d8c8d8;font-size:.72rem;line-height:1.5;margin:-12px 0 18px">Tap play to open the live stream. You may be asked to sign in again.</p>
+      <p style="color:#d8c8d8;font-size:.72rem;line-height:1.5;margin:-12px 0 18px">Press play to listen live.</p>
 
       <div class="eq-bars" id="eqBars">
         <div class="eq-bar"></div>
@@ -417,122 +417,52 @@
   <audio id="radioAudio" preload="none"></audio>
 
   <script>
-    // ==========================================
-    // CONFIGURATION
-    // ==========================================
-    const STREAM_URL = "http://uk19freenew.listen2myradio.com:5050/stream";
-    const STATION_NAME = "The Cranial Connection";
-    const ARTIST_NAME = "DJ Cranial Live";
-    // ==========================================
-
-    const audio = document.getElementById("radioAudio");
-    const playBtn = document.getElementById("playBtn");
-    const playIcon = document.getElementById("playIcon");
-    const pauseIcon = document.getElementById("pauseIcon");
-    const statusDot = document.getElementById("statusDot");
-    const statusText = document.getElementById("statusText");
-    const vinylDisc = document.getElementById("vinylDisc");
-    const eqBars = document.getElementById("eqBars");
-    const volumeSlider = document.getElementById("volumeSlider");
-    const helperMsg = document.getElementById("helperMsg");
-
-    let isPlaying = false;
-    let reconnectTimer = null;
-
-    function setUIState(state, message = "") {
-      statusDot.className = "status-dot";
-      if (state === "live") {
-        statusDot.classList.add("live");
-        statusText.textContent = "ON AIR • LIVE";
-        vinylDisc.classList.add("spinning");
-        eqBars.classList.add("active");
-        playBtn.classList.add("playing");
-        playIcon.style.display = "none";
-        pauseIcon.style.display = "block";
-        helperMsg.style.display = "none";
-      } else if (state === "buffering") {
-        statusDot.classList.add("buffering");
-        statusText.textContent = "CONNECTING...";
-        vinylDisc.classList.remove("spinning");
-        eqBars.classList.remove("active");
-        playBtn.classList.add("playing");
-        playIcon.style.display = "none";
-        pauseIcon.style.display = "block";
-      } else if (state === "error") {
-        statusDot.classList.add("error");
-        statusText.textContent = "RECONNECTING...";
-        vinylDisc.classList.remove("spinning");
-        eqBars.classList.remove("active");
-        if (message) {
-          helperMsg.textContent = message;
-          helperMsg.style.display = "block";
-        }
-      } else {
-        statusText.textContent = "OFFLINE / PAUSED";
-        vinylDisc.classList.remove("spinning");
-        eqBars.classList.remove("active");
-        playBtn.classList.remove("playing");
-        playIcon.style.display = "block";
-        pauseIcon.style.display = "none";
-      }
-    }
-
-    function startStream() {
-      // The protected test stream needs its own interactive Cloudflare sign-in.
-      window.location.assign("https://concerned-rhythm-actions-faced.trycloudflare.com/djcranial.mp3");
-    }
-
-    function stopStream() {
-      isPlaying = false;
-      clearTimeout(reconnectTimer);
-      audio.pause();
-      audio.removeAttribute("src");
-      audio.load();
-      setUIState("stopped");
-    }
-
-    function scheduleReconnect() {
-      if (!isPlaying) return;
-      setUIState("error", "Signal interrupted — auto-reconnecting in 3s...");
-      clearTimeout(reconnectTimer);
-      reconnectTimer = setTimeout(() => {
-        if (isPlaying) startStream();
-      }, 3000);
-    }
-
-    // Toggle Play/Pause
-    playBtn.addEventListener("click", () => {
-      if (isPlaying) {
-        stopStream();
-      } else {
-        startStream();
-      }
-    });
-
-    // Volume Control
-    volumeSlider.addEventListener("input", (e) => {
-      audio.volume = e.target.value;
-    });
-
-    // Anti-Dropout Event Listeners
-    audio.addEventListener("playing", () => setUIState("live"));
-    audio.addEventListener("waiting", () => { if (isPlaying) setUIState("buffering"); });
-    audio.addEventListener("stalled", () => { if (isPlaying) scheduleReconnect(); });
-    audio.addEventListener("error", () => { if (isPlaying) scheduleReconnect(); });
-
-    // Phone Lock-Screen & Bluetooth Controls (Media Session API)
-    function setupMediaSession() {
-      if ("mediaSession" in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: STATION_NAME,
-          artist: ARTIST_NAME,
-          album: "Live Broadcast"
-        });
-        navigator.mediaSession.setActionHandler("play", startStream);
-        navigator.mediaSession.setActionHandler("pause", stopStream);
-        navigator.mediaSession.setActionHandler("stop", stopStream);
-      }
-    }
-  </script>
+const audio = document.getElementById('radioAudio');
+const button = document.getElementById('playBtn');
+const play = document.getElementById('playIcon');
+const pause = document.getElementById('pauseIcon');
+const text = document.getElementById('statusText');
+const dot = document.getElementById('statusDot');
+const disc = document.getElementById('vinylDisc');
+const bars = document.getElementById('eqBars');
+const helper = document.getElementById('helperMsg');
+let active = false;
+function state(label, mode) {
+  text.textContent = label;
+  dot.className = 'status-dot ' + mode;
+  disc.classList.toggle('spinning', mode === 'live');
+  bars.classList.toggle('active', mode === 'live');
+  button.classList.toggle('playing', active);
+  play.style.display = active ? 'none' : 'block';
+  pause.style.display = active ? 'block' : 'none';
+  button.setAttribute('aria-label', active ? 'Stop live stream' : 'Play live stream');
+}
+function stop() {
+  active = false;
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  state('READY TO LISTEN', '');
+}
+async function start() {
+  active = true;
+  helper.style.display = 'none';
+  state('CONNECTING...', 'buffering');
+  audio.src = '/stream?t=' + Date.now();
+  try { await audio.play(); }
+  catch (e) { active = false; state('UNABLE TO CONNECT', 'error'); helper.textContent = 'Please try again when the broadcast is live.'; helper.style.display = 'block'; }
+}
+button.addEventListener('click', () => active ? stop() : start());
+audio.addEventListener('playing', () => { if (active) state('ON AIR • LIVE', 'live'); });
+audio.addEventListener('waiting', () => { if (active) state('CONNECTING...', 'buffering'); });
+audio.addEventListener('error', () => { if (active) { active = false; state('UNABLE TO CONNECT', 'error'); helper.textContent = 'Please try again when the broadcast is live.'; helper.style.display = 'block'; } });
+document.getElementById('volumeSlider').addEventListener('input', e => audio.volume = Number(e.target.value));
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.metadata = new MediaMetadata({title:'The Cranial Connection', artist:'DJ Cranial', album:'Live Broadcast'});
+  navigator.mediaSession.setActionHandler('play', start);
+  navigator.mediaSession.setActionHandler('pause', stop);
+  navigator.mediaSession.setActionHandler('stop', stop);
+}
+</script>
 </body>
 </html>
