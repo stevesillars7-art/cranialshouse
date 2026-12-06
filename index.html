@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <title>DJC RADIO | DJ Cranial Live</title>
+
+  <!-- Street / Graffiti & Clean UI Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&family=Permanent+Marker&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --neon-pink: #ff007f;
+      --neon-cyan: #00f0ff;
+      --neon-yellow: #ffe600;
+      --bg-dark: #09090d;
+      --card-bg: rgba(16, 16, 24, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg-dark);
+      /* Subtle Dark Brick Pattern + Neon Splatter Ambient Glow */
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(255, 0, 127, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(0, 240, 255, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(255, 230, 0, 0.18) 0%, transparent 50%),
+        linear-gradient(335deg, rgba(255,255,255,0.03) 23px, transparent 23px),
+        linear-gradient(155deg, rgba(255,255,255,0.03) 23px, transparent 23px),
+        linear-gradient(335deg, rgba(255,255,255,0.02) 23px, transparent 23px),
+        linear-gradient(155deg, rgba(255,255,255,0.02) 23px, transparent 23px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 58px 58px, 58px 58px, 58px 58px, 58px 58px;
+      background-position: 0 0, 0 0, 0 0, 0px 2px, 4px 35px, 29px 31px, 34px 6px;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Neon Graffiti Border Frame */
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 26px;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--neon-yellow), var(--neon-pink), var(--neon-cyan));
+      box-shadow: 
+        0 0 25px rgba(255, 0, 127, 0.35),
+        0 0 45px rgba(0, 240, 255, 0.25);
+    }
+
+    .player-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 30px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Paint Drip Accent Bar at Top */
+    .drip-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-yellow));
+    }
+
+    /* Live Badge */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #666;
+      transition: all 0.3s ease;
+    }
+
+    .status-dot.live {
+      background: #00ff66;
+      box-shadow: 0 0 10px #00ff66;
+      animation: pulse 1.5s infinite;
+    }
+
+    .status-dot.buffering {
+      background: var(--neon-yellow);
+      box-shadow: 0 0 10px var(--neon-yellow);
+    }
+
+    .status-dot.error {
+      background: #ff2a55;
+      box-shadow: 0 0 10px #ff2a55;
+    }
+
+    /* Spinning Vinyl Deck Art */
+    .vinyl-container {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-glow {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--neon-cyan), var(--neon-pink), var(--neon-yellow), var(--neon-cyan));
+      filter: blur(14px);
+      opacity: 0.55;
+      transition: opacity 0.4s ease;
+    }
+
+    .vinyl-disc {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      border-radius: 50%;
+      background: 
+        repeating-radial-gradient(#111 0, #111 3px, #1d1d26 4px, #111 5px);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      animation: spin 6s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc.spinning {
+      animation-play-state: running;
+    }
+
+    .vinyl-label {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #09090d;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .vinyl-label span {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 1.05rem;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000;
+      line-height: 1;
+    }
+
+    .spindle {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #09090d;
+      margin-top: 3px;
+    }
+
+    /* Typography */
+    .station-title {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 2.3rem;
+      letter-spacing: 2px;
+      line-height: 1.05;
+      background: linear-gradient(90deg, #ffffff, var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(0, 240, 255, 0.35));
+      margin-bottom: 4px;
+    }
+
+    .dj-subtitle {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--neon-yellow);
+      text-shadow: 0 0 12px rgba(255, 230, 0, 0.4);
+      margin-bottom: 6px;
+    }
+
+    .genre-tags {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #a0a0b8;
+      letter-spacing: 1px;
+      margin-bottom: 24px;
+    }
+
+    /* Equalizer Bars */
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      height: 26px;
+      margin-bottom: 24px;
+    }
+
+    .eq-bar {
+      width: 5px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--neon-cyan);
+      transition: height 0.2s ease;
+    }
+
+    .eq-bars.active .eq-bar:nth-child(1) { animation: eq 0.7s ease-in-out infinite alternate; background: var(--neon-cyan); }
+    .eq-bars.active .eq-bar:nth-child(2) { animation: eq 0.5s ease-in-out infinite alternate 0.2s; background: var(--neon-pink); }
+    .eq-bars.active .eq-bar:nth-child(3) { animation: eq 0.8s ease-in-out infinite alternate 0.1s; background: var(--neon-yellow); }
+    .eq-bars.active .eq-bar:nth-child(4) { animation: eq 0.6s ease-in-out infinite alternate 0.3s; background: var(--neon-pink); }
+    .eq-bars.active .eq-bar:nth-child(5) { animation: eq 0.75s ease-in-out infinite alternate 0.15s; background: var(--neon-cyan); }
+
+    /* Big Play/Pause Button */
+    .play-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--neon-pink), #ff4d00);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 
+        0 0 25px rgba(255, 0, 127, 0.6),
+        inset 0 2px 4px rgba(255, 255, 255, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      margin-bottom: 22px;
+    }
+
+    .play-btn:active {
+      transform: scale(0.93);
+    }
+
+    .play-btn.playing {
+      background: linear-gradient(135deg, var(--neon-cyan), #0077ff);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.6);
+    }
+
+    .play-btn svg {
+      width: 34px;
+      height: 34px;
+      fill: currentColor;
+    }
+
+    /* Volume Slider */
+    .volume-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px;
+    }
+
+    .volume-row svg {
+      width: 20px;
+      height: 20px;
+      fill: #a0a0b8;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.15);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    .helper-msg {
+      margin-top: 16px;
+      font-size: 0.72rem;
+      color: #ff809b;
+      line-height: 1.4;
+      display: none;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    @keyframes eq {
+      0% { height: 6px; }
+      100% { height: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="player-wrapper">
+    <div class="player-card">
+      <div class="drip-bar"></div>
+
+      <div class="status-pill">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">READY TO STREAM</span>
+      </div>
+
+      <div class="vinyl-container">
+        <div class="vinyl-glow" id="vinylGlow"></div>
+        <div class="vinyl-disc" id="vinylDisc">
+          <div class="vinyl-label">
+            <span>DJC</span>
+            <div class="spindle"></div>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="station-title">DJC RADIO</h1>
+      <div class="dj-subtitle">DJ CRANIAL</div>
+      <div class="genre-tags">HOUSE • TECHNO • TRANCE</div>
+
+      <div class="eq-bars" id="eqBars">
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+      </div>
+
+      <button class="play-btn" id="playBtn" aria-label="Play or Pause Stream">
+        <!-- Play Icon -->
+        <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <!-- Pause Icon (Hidden by default) -->
+        <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+
+      <div class="volume-row">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+      </div>
+
+      <div class="helper-msg" id="helperMsg"></div>
+    </div>
+  </div>
+
+  <audio id="radioAudio" preload="none" crossorigin="anonymous"></audio>
+
+  <script>
+    // ==========================================
+    // CONFIGURATION
+    // ==========================================
+    const STREAM_URL = "http://uk19freenew.listen2myradio.com:5050/stream";
+    const STATION_NAME = "DJC Radio";
+    const ARTIST_NAME = "DJ Cranial Live";
+    // ==========================================
+
+    const audio = document.getElementById("radioAudio");
+    const playBtn = document.getElementById("playBtn");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const vinylDisc = document.getElementById("vinylDisc");
+    const eqBars = document.getElementById("eqBars");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const helperMsg = document.getElementById("helperMsg");
+
+    let isPlaying = false;
+    let reconnectTimer = null;
+
+    function setUIState(state, message = "") {
+      statusDot.className = "status-dot";
+      if (state === "live") {
+        statusDot.classList.add("live");
+        statusText.textContent = "ON AIR • LIVE";
+        vinylDisc.classList.add("spinning");
+        eqBars.classList.add("active");
+        playBtn.classList.add("playing");
+        playIcon.style.display = "none";
+        pauseIcon.style.display = "block";
+        helperMsg.style.display = "none";
+      } else if (state === "buffering") {
+        statusDot.classList.add("buffering");
+        statusText.textContent = "CONNECTING...";
+        vinylDisc.classList.remove("spinning");
+        eqBars.classList.remove("active");
+        playBtn.classList.add("playing");
+        playIcon.style.display = "none";
+        pauseIcon.style.display = "block";
+      } else if (state === "error") {
+        statusDot.classList.add("error");
+        statusText.textContent = "RECONNECTING...";
+        vinylDisc.classList.remove("spinning");
+        eqBars.classList.remove("active");
+        if (message) {
+          helperMsg.textContent = message;
+          helperMsg.style.display = "block";
+        }
+      } else {
+        statusText.textContent = "OFFLINE / PAUSED";
+        vinylDisc.classList.remove("spinning");
+        eqBars.classList.remove("active");
+        playBtn.classList.remove("playing");
+        playIcon.style.display = "block";
+        pauseIcon.style.display = "none";
+      }
+    }
+
+    function startStream() {
+      clearTimeout(reconnectTimer);
+      isPlaying = true;
+      setUIState("buffering");
+
+      // Check for HTTPS -> HTTP Mixed Content block on mobile browsers
+      if (window.location.protocol === "https:" && STREAM_URL.startsWith("http://")) {
+        helperMsg.innerHTML = "Note: Browser security may block an <b>http://</b> stream inside an <b>https://</b> page. If audio doesn't start, open this page over HTTP or route your stream through an HTTPS proxy.";
+        helperMsg.style.display = "block";
+      }
+
+      // Append timestamp cache-buster so mobile browsers always fetch live edge
+      const separator = STREAM_URL.includes("?") ? "&" : "?";
+      audio.src = `${STREAM_URL}${separator}t=${Date.now()}`;
+      audio.load();
+
+      audio.play()
+        .then(() => {
+          setUIState("live");
+          setupMediaSession();
+        })
+        .catch((err) => {
+          console.error("Playback failed:", err);
+          scheduleReconnect();
+        });
+    }
+
+    function stopStream() {
+      isPlaying = false;
+      clearTimeout(reconnectTimer);
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      setUIState("stopped");
+    }
+
+    function scheduleReconnect() {
+      if (!isPlaying) return;
+      setUIState("error", "Signal interrupted — auto-reconnecting in 3s...");
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(() => {
+        if (isPlaying) startStream();
+      }, 3000);
+    }
+
+    // Toggle Play/Pause
+    playBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        stopStream();
+      } else {
+        startStream();
+      }
+    });
+
+    // Volume Control
+    volumeSlider.addEventListener("input", (e) => {
+      audio.volume = e.target.value;
+    });
+
+    // Anti-Dropout Event Listeners
+    audio.addEventListener("playing", () => setUIState("live"));
+    audio.addEventListener("waiting", () => { if (isPlaying) setUIState("buffering"); });
+    audio.addEventListener("stalled", () => { if (isPlaying) scheduleReconnect(); });
+    audio.addEventListener("error", () => { if (isPlaying) scheduleReconnect(); });
+
+    // Phone Lock-Screen & Bluetooth Controls (Media Session API)
+    function setupMediaSession() {
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: STATION_NAME,
+          artist: ARTIST_NAME,
+          album: "Live Broadcast"
+        });
+        navigator.mediaSession.setActionHandler("play", startStream);
+        navigator.mediaSession.setActionHandler("pause", stopStream);
+        navigator.mediaSession.setActionHandler("stop", stopStream);
+      }
+    }
+  </script>
+</body>
+</html>
